@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "4.0"
+metadata:
+  name: fin.gl.journalentry.upload.zfin_glje_upldextension
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          destination: RISE-SE0
+          url: http://vhhobse0ci.sap.af.lan:44300
+        app:
+          name: ZFIN_GLJE_UPLD
+          description: Upload App
+          package: ZFIORI
+          transport: SE0K903938
+        exclude:
+          - /test/

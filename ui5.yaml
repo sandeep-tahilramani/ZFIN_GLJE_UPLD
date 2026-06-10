@@ -1,0 +1,35 @@
+specVersion: "4.0"
+metadata:
+  name: fin.gl.journalentry.upload.zfin_glje_upldextension
+type: application
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        backend:
+          - path: /sap
+            url: http://vhhobse0ci.sap.af.lan:44300
+            destination: RISE-SE0
+          - path: /resources/fin/gl/journalentry/upload
+            destination: RISE-SE0
+            url: http://vhhobse0ci.sap.af.lan:44300
+            pathPrefix: /sap/bc/ui5_ui5/sap/fin_glje_upld
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+          version: 1.148.1
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        component: fin.gl.journalentry.upload.ZFIN_GLJE_UPLDExtension
+        ui5Theme: sap_horizon

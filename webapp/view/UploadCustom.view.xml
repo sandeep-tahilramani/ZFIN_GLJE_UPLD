@@ -1,0 +1,119 @@
+<!--
+
+    Copyright (C) 2009-2018 SAP SE or an SAP affiliate company. All rights reserved.
+
+-->
+<core:View controllerName="fin.gl.journalentry.upload.controller.Upload" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:semantic="sap.m.semantic" xmlns:footerbar="sap.ushell.ui.footerbar" xmlns:unified="sap.ui.unified" xmlns:f="sap.ui.layout.form"
+	xmlns:smarttable="sap.ui.comp.smarttable" xmlns:smartfield="sap.ui.comp.smartfield" xmlns:smartlink="sap.ui.comp.navpopover"
+	xmlns:table="sap.ui.table" xmlns:data="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<semantic:FullscreenPage id="sap.fin.gl.journalentry.upload.UploadPage" navButtonPress="onNavBack" showNavButton="true"
+		title="{i18n>UploadViewTitle}" busyIndicatorDelay="0" enableScrolling="true" class="sapFioriListReportPageOverflow">
+		<semantic:content>
+			<VBox id="sap.fin.gl.journalentry.upload.UploadPage.Vbox" height="100%">
+				<Panel>
+					<FlexBox id="sap.fin.gl.journalentry.upload.flexBox" alignItems="Center" height="4rem" justifyContent="Center">
+						<unified:FileUploader id="sap.fin.gl.journalentry.upload.Uploader" name="postingExcelUpload" width="400px" tooltip="{i18n>SelectFile}"
+							change="onFileChange" icon="sap-icon://open-folder" class="sapUiSmallMarginEnd" uploadComplete="handleUploadComplete"
+							uploadAborted="handleUploadAborted" fileAllowed="onFileAllowed" fileType="csv,xlsx" sendXHR="true" sameFilenameAllowed="true"
+							uploadOnChange="false" useMultipart="false" placeholder="{i18n>UploadHint}"/>
+					</FlexBox>
+				</Panel>
+				<smarttable:SmartTable id="sap.fin.gl.journalentry.upload.HeldDoc.SmartTable" tableType="Table" showRowCount="true" useExportToExcel="true"
+					enableAutoBinding="false" enableCustomFilter="true" useTablePersonalisation="true" class="sapFioriListReportTable"
+					entitySet="UploadedDocWorklistItems" beforeRebindTable="onBeforeRebindViewHeldDocsTable" dataReceived="onTableDataReceived"
+					initialise="onSmartTableInitialise" useVariantManagement="false" height="100%"
+					persistencyKey="sap.fin.gl.journalentry.upload.HeldDoc.SmartTable.Key"
+					initiallyVisibleFields="CompanyCode,PostingDate,AmountInCompanyCodeCurrency,CreationDateTime"
+					requestAtLeastFields="FiscalYear,AmountInTransactionCurrency,TransactionCurrency,CompanyCodeCurrency,HoldDocumentKey,TransactionCode,ParentDraftKey,CompanyCodeName,ExchangeRateDate"
+					ignoredFields="FiscalYear,ParentDraftKey,HoldDocumentKey,TransactionCode,CompanyCodeName,CompanyCodeCurrency,TransactionCurrency,CreatedByUser,ExchangeRateDate">
+					<smarttable:semanticObjectController>
+						<smartlink:SemanticObjectController navigationTargetsObtained="onNavTargetsObtained" beforePopoverOpens="onBeforePopverOpens"/>
+					</smarttable:semanticObjectController>
+					<smarttable:customData>
+						<core:CustomData key="dateFormatSettings" value='\{"UTC":true,"style":"short"\}'/>
+					</smarttable:customData>
+					<smarttable:layoutData>
+						<FlexItemData growFactor="1"/>
+					</smarttable:layoutData>
+					<smarttable:customToolbar>
+						<OverflowToolbar id="sap.fin.gl.journalentry.upload.overflowToolbar" design="Transparent">
+							<Label id="sap.fin.gl.journalentry.upload.label.dateFrom" text="{i18n>FromLabel}" labelFor="sap.fin.gl.journalentry.upload.DateFrom"/>
+							<DatePicker id="sap.fin.gl.journalentry.upload.DateFrom" editable="true" change="handleFromDateChange" width="10rem"/>
+							<Label id="sap.fin.gl.journalentry.upload.label.dateTo" text="{i18n>ToLabel}" labelFor="sap.fin.gl.journalentry.upload.DateTo"/>
+							<DatePicker id="sap.fin.gl.journalentry.upload.DateTo" editable="true" change="handleToDateChange" width="10rem"/>
+							<Button id="sap.fin.gl.journalentry.upload.button.searchByDate" text="{i18n>GoBtm}" enabled="true" press="onSearchByDate" type="Emphasized"
+								tooltip="{i18n>GoBtm}"/>
+						</OverflowToolbar>
+					</smarttable:customToolbar>
+					<table:Table id="sap.fin.gl.journalentry.upload.HeldDoc.table" visibleRowCountMode="Auto" selectionMode="MultiToggle"
+						rowSelectionChange="onRowSelectionChange" cellClick="onClickCell" customFilter="onCustomFilter" enableColumnReordering="true"
+						enableCustomFilter="true" enableCellFilter="true" threshold="700" width="100%">
+						<table:columns>
+							<table:Column id="sap.fin.gl.journalentry.upload.HeldDoc.TemporaryId.Column" width="18%"
+								tooltip="{/#UploadedDocWorklistItem/TemporaryId/@sap:label}" visible="true">
+								<Label id="sap.fin.gl.journalentry.upload.HeldDoc.TemporaryId.Label" text="{/#UploadedDocWorklistItem/TemporaryId/@sap:label}"/>
+								<table:template>
+									<Link text="{TemporaryId}" press="onTemporaryIDLinkPress" wrapping="false"/>
+								</table:template>
+								<table:customData>
+									<core:CustomData key="p13nData" value='\{"columnKey": "TemporaryId", "leadingProperty": "TemporaryId", "columnIndex": "0"\}'/>
+								</table:customData>
+							</table:Column>
+							<table:Column id="sap.fin.gl.journalentry.upload.HeldDoc.BatchId.Column" filterProperty="BatchId" width="10%"
+								tooltip="{/#UploadedDocWorklistItem/BatchId/@sap:label}" visible="true">
+								<Label id="sap.fin.gl.journalentry.upload.HeldDoc.BatchId.Label" text="{/#UploadedDocWorklistItem/BatchId/@sap:label}"/>
+								<table:template>
+									<Text wrapping="false" text="{BatchId}"/>
+								</table:template>
+								<table:customData>
+									<core:CustomData key="p13nData" value='\{"columnKey": "BatchId", "leadingProperty": "BatchId", "columnIndex": "1"\}'/>
+								</table:customData>
+							</table:Column>
+							<table:Column id="sap.fin.gl.journalentry.upload.column.documentSequence" width="10%"
+								tooltip="{/#UploadedDocWorklistItem/DocumentSequence/@sap:label}" visible="true">
+								<Label text="{/#UploadedDocWorklistItem/DocumentSequence/@sap:label}"/>
+								<table:template>
+									<Text wrapping="false" text="{DocumentSequence}"/>
+								</table:template>
+								<table:customData>
+									<core:CustomData key="p13nData" value='\{"columnKey": "DocumentSequence", "leadingProperty": "DocumentSequence", "columnIndex": "2"\}'/>
+								</table:customData>
+							</table:Column>
+							<table:Column id="sap.fin.gl.journalentry.upload.HeldDoc.AccountingDocument.Column" sortProperty="AccountingDocument" width="10%"
+								tooltip="{/#UploadedDocWorklistItem/AccountingDocument/@sap:label}" visible="true">
+								<Label id="sap.fin.gl.journalentry.upload.HeldDoc.AccountingDocument.Label" text="{/#UploadedDocWorklistItem/AccountingDocument/@sap:label}"/>
+								<table:template>
+									<smartlink:SmartLink text="{AccountingDocument}" semanticObject="AccountingDocument"
+										semanticObjectLabel="{/#UploadedDocWorklistItem/AccountingDocument/@sap:label}"/>
+								</table:template>
+								<table:customData>
+									<core:CustomData key="p13nData" value='\{"columnKey": "AccountingDocument", "leadingProperty": "AccountingDocument", "columnIndex": "3"\}'/>
+								</table:customData>
+							</table:Column>
+							<table:Column id="sap.fin.gl.journalentry.upload.HeldDoc.CreationDateTime.Column" sortProperty="CreationDateTime"
+								tooltip="{/#UploadedDocWorklistItem/CreationDateTime/@sap:label}" visible="true">
+								<Label id="sap.fin.gl.journalentry.upload.HeldDoc.CreationDateTime.Label" text="{/#UploadedDocWorklistItem/CreationDateTime/@sap:label}"/>
+								<table:template>
+									<Label text="{path:'CreationDateTime', type:'sap.ui.model.type.DateTime', formatOptions:{style:'long', UTC:'true'} }"/>
+								</table:template>
+								<table:customData>
+									<core:CustomData key="p13nData" value='\{"columnKey": "CreationDateTime", "leadingProperty": "CreationDateTime", "columnIndex": "7"\}'/>
+								</table:customData>
+							</table:Column>
+						</table:columns>
+					</table:Table>
+				</smarttable:SmartTable>
+			</VBox>
+		</semantic:content>
+		<semantic:customFooterContent>
+			<!---->
+			<Button id="sap.fin.gl.journalentry.upload.btnPost" tooltip="{i18n>Post}" visible="false" type="Emphasized" text="{i18n>Post}" press="onPostPressed"
+				enabled="{ui>/postBtnEnabled}"/>
+			<Button id="sap.fin.gl.journalentry.upload.btnShowLog" tooltip="{i18n>ShowLog}" type="Transparent" text="{i18n>ShowLog}"
+				press="onShowLogButtonPressed"/>
+			<Button id="sap.fin.gl.journalentry.upload.btnDownload" class="sapUiSmallMarginEnd" tooltip="{i18n>DownloadTemplate}" type="Transparent"
+				text="{i18n>DownloadTemplate}" press="onDownloadPress"/>
+		</semantic:customFooterContent>
+	</semantic:FullscreenPage>
+</core:View>
